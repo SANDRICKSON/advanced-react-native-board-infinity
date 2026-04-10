@@ -1,15 +1,46 @@
+import React from "react";
 import { Stack } from "expo-router";
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withSpring,
+} from "react-native-reanimated";
 
-export default function App() {
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+
+export default function Index() {
+    const translateX = useSharedValue(0);
+
+    const panGesture = Gesture.Pan()
+        .onUpdate((event) => {
+            translateX.value = event.translationX;
+        })
+        .onEnd(() => {
+            translateX.value = withSpring(0);
+        });
+
+    const animatedStyle = useAnimatedStyle(() => {
+        return {
+            transform: [{ translateX: translateX.value }],
+        };
+    });
+
     return (
-        <Stack
-            screenOptions={{
-                gestureEnabled: true,
-                animation: "slide_from_right",
-            }}
-        >
-            <Stack.Screen name="Home" />
-            <Stack.Screen name="Details" />
-        </Stack>
+        <>
+            <Stack.Screen options={{ title: "Home" }} />
+
+            <GestureDetector gesture={panGesture}>
+                <Animated.View
+                    style={[
+                        {
+                            width: 100,
+                            height: 100,
+                            backgroundColor: "blue",
+                        },
+                        animatedStyle,
+                    ]}
+                />
+            </GestureDetector>
+        </>
     );
 }
