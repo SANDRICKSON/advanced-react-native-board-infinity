@@ -1,34 +1,37 @@
-import { Dimensions, FlatList, StyleSheet, Text, View } from 'react-native';
+import {Dimensions, FlatList, SafeAreaView, StyleSheet,  View} from 'react-native';
+import {Button, Card, Provider as PaperProvider, Text} from "react-native-paper";
 
 const numColumns = 3;
 
-const data = Array.from({ length: 30 }, (_, index) => ({
-    key: index.toString(),
-    text: `Item ${index + 1}`,
-}));
-
 export default function HomeScreen() {
-    const renderItem = ({ item }: { item: { key: string; text: string } }) => (
-        <View style={styles.gridItem}>
-            <Text>{item.text}</Text>
-        </View>
-    );
-
     return (
-        <FlatList
-            data={data}
-            renderItem={renderItem}
-            numColumns={numColumns}
-            keyExtractor={(item) => item.key}
-            contentContainerStyle={styles.container}
-        />
-    );
+        <PaperProvider>
+            <SafeAreaView style={styles.container}>
+                <Card style={styles.card}>
+                    <Card.Title title="Welcome to React Native Paper"/>
+                    <Card.Content>
+                        <Text variant="bodyMedium">
+                            Welcome to React Native Paper
+                        </Text>
+                    </Card.Content>
+                    <Card.Actions>
+                        <Button mode="contained" onPress={() => {
+                            console.log('Button pressed');
+                        }}>Press Me</Button>
+                    </Card.Actions>
+                </Card>
+            </SafeAreaView>
+        </PaperProvider>
+    )
+
 }
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal:10,
+        flex: 1,
+        paddingHorizontal: 10,
         backgroundColor: '#f5f5f5',
+        justifyContent: 'center',
     },
     textItem: {
         marginVertical: 16,
@@ -43,4 +46,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         height: Dimensions.get('window').width / numColumns - 20,
     },
+    card:{
+        backgroundColor: '#fff',
+        borderRadius: 5,
+        justifyContent:'center',
+        alignItems: 'center',
+    }
 });
