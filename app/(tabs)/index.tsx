@@ -1,55 +1,54 @@
-import React, { useCallback, useState } from "react";
-import { Button, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, VirtualizedList } from "react-native";
 
-const ChildComponent = React.memo(
-    ({ count, onPress }: { count: number; onPress: () => void }) => {
-        console.log("ChildComponent re-rendered");
-
-        return (
-            <View style={styles.childContainer}>
-                <Text>Child Count: {count}</Text>
-                <Button title="Increment Child" onPress={onPress} />
-            </View>
-        );
-    }
-);
-
-const ParentComponent = () => {
-    const [count, setCount] = useState(0);
-    const [text, setText] = useState("");
-
-    const handlePress = useCallback(() => {
-        setCount((prev) => prev + 1);
-    }, []);
-
-    return (
-        <View style={styles.parentContainer}>
-            <Text>Parent Count: {count}</Text>
-
-            <Button title="Change Text" onPress={() => setText("Hello React!")} />
-
-            <ChildComponent count={count} onPress={handlePress} />
-        </View>
-    );
+type Item = {
+    id: number;
+    name: string;
 };
 
-export default function Index() {
+const data: Item[] = Array.from({ length: 1000 }, (_, index) => ({
+    id: index,
+    name: `Item ${index + 1}`,
+}));
+
+const getItem = (data: Item[], index: number): Item => {
+    return data[index];
+};
+
+const getItemCount = (data: Item[]) => {
+    return data.length;
+};
+
+export default function OptimizedList() {
     return (
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-            <Text>Hello Everyone!</Text>
-            <ParentComponent />
+        <View style={styles.container}>
+            <VirtualizedList
+                data={data}
+                initialNumToRender={10}
+                getItem={getItem}
+                getItemCount={getItemCount}
+                keyExtractor={(item) => item.id.toString()}
+                renderItem={({ item }) => (
+                    <View style={styles.item}>
+                        <Text style={styles.itemText}>{item.name}</Text>
+                    </View>
+                )}
+            />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    childContainer: {
-        marginTop: 20,
-        alignItems: "center",
+    container: {
+        flex: 1,
+        paddingTop: 50,
     },
-    parentContainer: {
-        marginVertical: 20,
-        justifyContent: "space-between",
-        alignItems: "center",
+    item: {
+        padding: 20,
+        marginVertical: 8,
+        marginHorizontal: 16,
+        borderBottomColor: "#ccc",
+    },
+    itemText: {
+        fontSize: 20,
     },
 });
