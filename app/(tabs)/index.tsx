@@ -1,63 +1,15 @@
-import { Dimensions, StyleSheet, View } from 'react-native';
-import Animated, {
-    useSharedValue,
-    useAnimatedStyle,
-    withSpring,
-} from 'react-native-reanimated';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Stack } from "expo-router";
 
-const DraggableCard = () => {
-    const translateX = useSharedValue(0);
-    const translateY = useSharedValue(0);
-    const scale = useSharedValue(1);
-
-    const panGesture = Gesture.Pan()
-        .onBegin(() => {
-            scale.value = withSpring(1.1);
-        })
-        .onUpdate((event) => {
-            translateX.value = event.translationX;
-            translateY.value = event.translationY;
-        })
-        .onEnd(() => {
-            scale.value = withSpring(1);
-            translateX.value = withSpring(0);
-            translateY.value = withSpring(0);
-        });
-
-    const animatedStyle = useAnimatedStyle(() => ({
-        transform: [
-            { translateX: translateX.value },
-            { translateY: translateY.value },
-            { scale: scale.value },
-        ],
-        backgroundColor: scale.value > 1 ? 'tomato' : 'skyblue'
-    }));
-
+export default function App() {
     return (
-        <GestureDetector gesture={panGesture}>
-            <Animated.View style={[styles.card, animatedStyle]} />
-        </GestureDetector>
-    );
-};
-
-export default function HomeScreen() {
-    return (
-        <View style={styles.container}>
-            <DraggableCard />
-        </View>
+        <Stack
+            screenOptions={{
+                gestureEnabled: true,
+                animation: "slide_from_right",
+            }}
+        >
+            <Stack.Screen name="Home" />
+            <Stack.Screen name="Details" />
+        </Stack>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: 'center',
-    },
-    card: {
-        width: 120,
-        height: 120,
-        alignSelf: 'center',
-        borderRadius: 10,
-    },
-});
