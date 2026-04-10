@@ -1,54 +1,26 @@
-import { StyleSheet, Text, View, VirtualizedList } from "react-native";
+import {Profiler} from "react";
+import {FlatList, Text} from "react-native";
 
-type Item = {
-    id: number;
-    name: string;
-};
+const MyList =  () =>{
+    const data = Array.from({length:1000},(_,i) =>`Item: ${i +1}`);
+    const handleRender = (id:string,phase:string,actualDuration:number) =>{
+        console.log(`${id}:${phase} in ${actualDuration}ms`);
+    }
 
-const data: Item[] = Array.from({ length: 1000 }, (_, index) => ({
-    id: index,
-    name: `Item ${index + 1}`,
-}));
+    return(
+        <Profiler onRender={handleRender} id="MyList">
+            <FlatList
 
-const getItem = (data: Item[], index: number): Item => {
-    return data[index];
-};
+            data={data}
+            keyExtractor={(item) => item}
+            renderItem={({item})=><Text>{item}</Text>}
+            getItemLayout={(data,index)=>({
+                length:50,
+                offset:50 * index,index
+            })}
+            >
 
-const getItemCount = (data: Item[]) => {
-    return data.length;
-};
-
-export default function OptimizedList() {
-    return (
-        <View style={styles.container}>
-            <VirtualizedList
-                data={data}
-                initialNumToRender={10}
-                getItem={getItem}
-                getItemCount={getItemCount}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={({ item }) => (
-                    <View style={styles.item}>
-                        <Text style={styles.itemText}>{item.name}</Text>
-                    </View>
-                )}
-            />
-        </View>
-    );
+            </FlatList>
+        </Profiler>
+    )
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        paddingTop: 50,
-    },
-    item: {
-        padding: 20,
-        marginVertical: 8,
-        marginHorizontal: 16,
-        borderBottomColor: "#ccc",
-    },
-    itemText: {
-        fontSize: 20,
-    },
-});
