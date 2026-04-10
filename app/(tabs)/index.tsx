@@ -1,27 +1,44 @@
-import {Dimensions, FlatList, SafeAreaView, StyleSheet,  View} from 'react-native';
-import {Button, Card, Provider as PaperProvider, Text} from "react-native-paper";
+import {Dimensions,StyleSheet, Animated, View,Button} from 'react-native';
+import {useEffect, useRef} from "react";
+import {opacity} from "react-native-reanimated/src/Colors";
+
 
 const numColumns = 3;
 
 export default function HomeScreen() {
+
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+
+    const fadeIn = () => {
+        Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 2000,
+            useNativeDriver: true,
+        }).start()
+    }
+
+
+    const fadeOut = () => {
+        Animated.timing(fadeAnim, {
+            toValue: 0,
+            duration: 2000,
+            useNativeDriver: true,
+        }).start()
+    }
+
+    useEffect(() => {
+
+        fadeIn();
+    }, []);
     return (
-        <PaperProvider>
-            <SafeAreaView style={styles.container}>
-                <Card style={styles.card}>
-                    <Card.Title title="Welcome to React Native Paper"/>
-                    <Card.Content>
-                        <Text variant="bodyMedium">
-                            Welcome to React Native Paper
-                        </Text>
-                    </Card.Content>
-                    <Card.Actions>
-                        <Button mode="contained" onPress={() => {
-                            console.log('Button pressed');
-                        }}>Press Me</Button>
-                    </Card.Actions>
-                </Card>
-            </SafeAreaView>
-        </PaperProvider>
+        <View style={styles.container}>
+            <Animated.View style={[styles.fadingContainer, {opacity:fadeAnim}]}>
+                <View style={[styles.buttonContainer]}>
+                    <Button title="Fade In" onPress={() => fadeIn()}></Button>
+                    <Button title="Fade Out" onPress={() => fadeOut()}></Button>
+                </View>
+            </Animated.View>
+        </View>
     )
 
 }
@@ -33,23 +50,13 @@ const styles = StyleSheet.create({
         backgroundColor: '#f5f5f5',
         justifyContent: 'center',
     },
-    textItem: {
-        marginVertical: 16,
-        fontSize: 18,
+    fadingContainer: {
+        padding:20,
+        backgroundColor: 'powderblue',
     },
-    gridItem: {
-        flex: 1,
-        margin: 10,
-        backgroundColor: '#fff',
-        borderRadius: 5,
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: Dimensions.get('window').width / numColumns - 20,
-    },
-    card:{
-        backgroundColor: '#fff',
-        borderRadius: 5,
-        justifyContent:'center',
-        alignItems: 'center',
+
+    buttonContainer: {
+        flexDirection: 'row',
+        marginTop:20
     }
 });
