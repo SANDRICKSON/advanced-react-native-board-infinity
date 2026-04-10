@@ -1,62 +1,63 @@
-import {Dimensions,StyleSheet, Animated, View,Button} from 'react-native';
-import {useEffect, useRef} from "react";
-import {opacity} from "react-native-reanimated/src/Colors";
+import { Dimensions, StyleSheet, View } from 'react-native';
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withSpring,
+} from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
+const DraggableCard = () => {
+    const translateX = useSharedValue(0);
+    const translateY = useSharedValue(0);
+    const scale = useSharedValue(1);
 
-const numColumns = 3;
+    const panGesture = Gesture.Pan()
+        .onBegin(() => {
+            scale.value = withSpring(1.1);
+        })
+        .onUpdate((event) => {
+            translateX.value = event.translationX;
+            translateY.value = event.translationY;
+        })
+        .onEnd(() => {
+            scale.value = withSpring(1);
+            translateX.value = withSpring(0);
+            translateY.value = withSpring(0);
+        });
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        transform: [
+            { translateX: translateX.value },
+            { translateY: translateY.value },
+            { scale: scale.value },
+        ],
+        backgroundColor: scale.value > 1 ? 'tomato' : 'skyblue'
+    }));
+
+    return (
+        <GestureDetector gesture={panGesture}>
+            <Animated.View style={[styles.card, animatedStyle]} />
+        </GestureDetector>
+    );
+};
 
 export default function HomeScreen() {
-
-    const fadeAnim = useRef(new Animated.Value(0)).current;
-
-    const fadeIn = () => {
-        Animated.timing(fadeAnim, {
-            toValue: 1,
-            duration: 2000,
-            useNativeDriver: true,
-        }).start()
-    }
-
-
-    const fadeOut = () => {
-        Animated.timing(fadeAnim, {
-            toValue: 0,
-            duration: 2000,
-            useNativeDriver: true,
-        }).start()
-    }
-
-    useEffect(() => {
-
-        fadeIn();
-    }, []);
     return (
         <View style={styles.container}>
-            <Animated.View style={[styles.fadingContainer, {opacity:fadeAnim}]}>
-                <View style={[styles.buttonContainer]}>
-                    <Button title="Fade In" onPress={() => fadeIn()}></Button>
-                    <Button title="Fade Out" onPress={() => fadeOut()}></Button>
-                </View>
-            </Animated.View>
+            <DraggableCard />
         </View>
-    )
-
+    );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        paddingHorizontal: 10,
-        backgroundColor: '#f5f5f5',
         justifyContent: 'center',
     },
-    fadingContainer: {
-        padding:20,
-        backgroundColor: 'powderblue',
+    card: {
+        width: 120,
+        height: 120,
+        alignSelf: 'center',
+        borderRadius: 10,
     },
-
-    buttonContainer: {
-        flexDirection: 'row',
-        marginTop:20
-    }
 });
