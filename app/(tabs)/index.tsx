@@ -1,27 +1,46 @@
-import {ScrollView, StyleSheet, Text, View} from 'react-native';
+import { Dimensions, FlatList, StyleSheet, Text, View } from 'react-native';
 
+const numColumns = 3;
+
+const data = Array.from({ length: 30 }, (_, index) => ({
+    key: index.toString(),
+    text: `Item ${index + 1}`,
+}));
 
 export default function HomeScreen() {
+    const renderItem = ({ item }: { item: { key: string; text: string } }) => (
+        <View style={styles.gridItem}>
+            <Text>{item.text}</Text>
+        </View>
+    );
+
     return (
-        <ScrollView style={styles.container}>
-            <View>
-                {Array.from({length:50},(_,index)=>(
-                    <Text style={styles.textItem} key={index}>This is Item {index + 1}</Text>
-                ))}
-            </View>
-        </ScrollView>
+        <FlatList
+            data={data}
+            renderItem={renderItem}
+            numColumns={numColumns}
+            keyExtractor={(item) => item.key}
+            contentContainerStyle={styles.container}
+        />
     );
 }
 
 const styles = StyleSheet.create({
-
     container: {
-        flex: 1,
-        padding: 10,
-        backgroundColor: '#F5F5F5',
+        paddingHorizontal:10,
+        backgroundColor: '#f5f5f5',
     },
-    textItem:{
+    textItem: {
         marginVertical: 16,
-        fontSize:18
-    }
+        fontSize: 18,
+    },
+    gridItem: {
+        flex: 1,
+        margin: 10,
+        backgroundColor: '#fff',
+        borderRadius: 5,
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: Dimensions.get('window').width / numColumns - 20,
+    },
 });
