@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "permissions": {
+      "CAMERA",
+      "MEDIA_LIBRARY",
+      "MEDIA_LIBRARY_WRITE_ONLY",
+    }
+  }
+}
